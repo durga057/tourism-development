@@ -3,67 +3,301 @@ const chatInput = document.getElementById('chatInput');
 const sendChatBtn = document.getElementById('sendChatBtn');
 const chatMessages = document.getElementById('chatMessages');
 
-// Sample responses for Sanchari chatbot
+// Get places data from dashboard (will be populated when dashboard loads)
+function getPlacesData() {
+    // Access the allPlacesData from dashboard.js
+    if (typeof window.allPlacesData !== 'undefined' && window.allPlacesData) {
+        return window.allPlacesData;
+    }
+    // Try accessing from dashboard.js scope
+    if (typeof allPlacesData !== 'undefined' && allPlacesData) {
+        return allPlacesData;
+    }
+    return { hotels: [], restaurants: [], attractions: [], activities: [] };
+}
+
+function getSavedPlaces() {
+    try {
+        return JSON.parse(localStorage.getItem('savedPlaces') || '[]');
+    } catch {
+        return [];
+    }
+}
+
+function getBookings() {
+    try {
+        return JSON.parse(localStorage.getItem('bookings') || '[]');
+    } catch {
+        return [];
+    }
+}
+
+function getUserLocation() {
+    // Access userLocation from dashboard.js
+    if (typeof window.userLocation !== 'undefined' && window.userLocation) {
+        return window.userLocation;
+    }
+    if (typeof userLocation !== 'undefined' && userLocation) {
+        return userLocation;
+    }
+    return null;
+}
+
+// Enhanced responses with real data
 const sanchariResponses = {
     greetings: [
-        'Hello! I\'m Sanchari, your travel companion. How can I assist you today?',
-        'Hi there! Ready to explore? What would you like to know about travel?',
-        'Welcome! I\'m here to help with your travel plans. What\'s on your mind?'
-    ],
-    destination: [
-        'Popular destinations include Taj Mahal in India, Maldives for beaches, Swiss Alps for mountains, and Paris for culture.',
-        'Where are you thinking of traveling? I can suggest attractions, hotels, and activities based on your interests!',
-        'Some amazing destinations are Thailand, Japan, Egypt, and Iceland. What type of travel interests you most?'
-    ],
-    hotels: [
-        'Looking for hotels? I can help you find luxury resorts, budget-friendly stays, or boutique hotels.',
-        'Our platform features thousands of hotels. What\'s your budget range and preferred location?',
-        'From luxury 5-star resorts to cozy budget stays, we have options for everyone!'
-    ],
-    attractions: [
-        'Every destination has unique attractions! Share which place you\'re visiting and I\'ll suggest nearby spots.',
-        'From historical monuments to natural wonders, beaches to mountains - what excites you?',
-        'I can help you discover must-see attractions, hidden gems, and local experiences!'
-    ],
-    budget: [
-        'Budget travel is possible! Look for local attractions, eat at local restaurants, and use public transport.',
-        'Set a daily budget and I\'ll help you plan accordingly. What\'s your travel duration?',
-        'Mix of free activities, affordable hotels, and street food can make great budget trips!'
-    ],
-    weather: [
-        'Weather matters for travel planning! Which destination are you interested in?',
-        'Best time to visit depends on your destination. Tell me where you\'re going!',
-        'I can help you choose the best season for your chosen destination.'
-    ],
-    offline: [
-        'Our offline map feature lets you download maps for any destination before you travel.',
-        'You can access maps, nearby attractions, and directions without internet in offline mode!',
-        'Download maps, hotel info, and tourist spots to your device for offline access.'
-    ],
-    booking: [
-        'Ready to book? You can reserve hotels, attractions tickets, and make travel arrangements right here.',
-        'Our booking system is secure and easy. Select your destination and dates to begin!',
-        'I can walk you through the booking process step by step.'
+        'Hello! I\'m Sanchari, your AI travel assistant. I can help you find information about nearby places, hotels, restaurants, and attractions!',
+        'Hi there! Ready to explore? Ask me about nearby places, hotels, restaurants, or attractions!',
+        'Welcome! I\'m here to help you discover amazing places. What would you like to know?'
     ]
 };
 
-// Keyword matching function
+// Find information about specific places
+function findPlaceInfo(message) {
+    const msg = message.toLowerCase();
+    const placesData = getPlacesData();
+    const allPlaces = [
+        ...placesData.hotels.map(p => ({ ...p, type: 'hotel', category: 'hotels' })),
+        ...placesData.restaurants.map(p => ({ ...p, type: 'restaurant', category: 'restaurants' })),
+        ...placesData.attractions.map(p => ({ ...p, type: 'attraction', category: 'attractions' })),
+        ...placesData.activities.map(p => ({ ...p, type: 'activity', category: 'activities' }))
+    ];
+
+    // Search for specific place names
+    for (const place of allPlaces) {
+        if (msg.includes(place.name.toLowerCase())) {
+            const distance = place.distance ? `${place.distance.toFixed(1)} km` : 'unknown distance';
+            return `📍 **${place.name}**\n\n` +
+                   `Type: ${place.type.charAt(0).toUpperCase() + place.type.slice(1)}\n` +
+                   `Rating: ⭐ ${place.rating || 'N/A'}\n` +
+                   `Distance: ${distance} away\n` +
+                   `Would you like directions or more information about this place?`;
+        }
+    }
+
+    return null;
+}
+
+// Get nearby places by type
+function getNearbyPlaces(type) {
+    const placesData = getPlacesData();
+    let places = [];
+    
+    switch(type) {
+        case 'hotel':
+        case 'hotels':
+            places = placesData.hotels.slice(0, 5);
+            break;
+        case 'restaurant':
+        case 'restaurants':
+            places = placesData.restaurants.slice(0, 5);
+            break;
+        case 'attraction':
+        case 'attractions':
+            places = placesData.attractions.slice(0, 5);
+            break;
+        case 'activity':
+        case 'activities':
+            places = placesData.activities.slice(0, 5);
+            break;
+    }
+
+    if (places.length === 0) {
+        return `I don't have information about nearby ${type} right now. Please enable location access and visit the Trip Planner section to load nearby places!`;
+    }
+
+    let response = `Here are some nearby ${type}:\n\n`;
+    places.forEach((place, index) => {
+        const distance = place.distance ? `${place.distance.toFixed(1)} km` : 'unknown distance';
+        response += `${index + 1}. **${place.name}** - ⭐ ${place.rating || 'N/A'} (${distance} away)\n`;
+    });
+    response += `\nWould you like more details about any of these places?`;
+    
+    return response;
+}
+
+// Get saved places information
+function getSavedPlacesInfo() {
+    const saved = getSavedPlaces();
+    if (saved.length === 0) {
+        return 'You haven\'t saved any places yet. Visit the Trip Planner section to discover and save places!';
+    }
+
+    let response = `You have ${saved.length} saved place${saved.length > 1 ? 's' : ''}:\n\n`;
+    saved.slice(0, 10).forEach((place, index) => {
+        response += `${index + 1}. **${place.name}** (${place.type})\n`;
+    });
+    if (saved.length > 10) {
+        response += `\n...and ${saved.length - 10} more!`;
+    }
+    
+    return response;
+}
+
+// Get bookings information
+function getBookingsInfo() {
+    const bookings = getBookings();
+    if (bookings.length === 0) {
+        return 'You don\'t have any bookings yet. Visit the Hotels section to book a place!';
+    }
+
+    let response = `You have ${bookings.length} booking${bookings.length > 1 ? 's' : ''}:\n\n`;
+    bookings.slice(0, 10).forEach((booking, index) => {
+        response += `${index + 1}. **${booking.name}** (${booking.type}) - $${booking.price || booking.amount || 0}\n`;
+    });
+    if (bookings.length > 10) {
+        response += `\n...and ${bookings.length - 10} more!`;
+    }
+    
+    return response;
+}
+
+// Enhanced keyword matching function with real data
 function findResponse(message) {
     const msg = message.toLowerCase();
     
-    if (msg.match(/hello|hi|hey|greet/)) return sanchariResponses.greetings[Math.floor(Math.random() * sanchariResponses.greetings.length)];
-    if (msg.match(/destination|place|visit|where|go/)) return sanchariResponses.destination[Math.floor(Math.random() * sanchariResponses.destination.length)];
-    if (msg.match(/hotel|stay|accommodation|room|lodge/)) return sanchariResponses.hotels[Math.floor(Math.random() * sanchariResponses.hotels.length)];
-    if (msg.match(/attract|sight|see|landmark|monument/)) return sanchariResponses.attractions[Math.floor(Math.random() * sanchariResponses.attractions.length)];
-    if (msg.match(/budget|cheap|afford|cost|price|save|money/)) return sanchariResponses.budget[Math.floor(Math.random() * sanchariResponses.budget.length)];
-    if (msg.match(/weather|climate|season|temperature|rain|snow/)) return sanchariResponses.weather[Math.floor(Math.random() * sanchariResponses.weather.length)];
-    if (msg.match(/offline|map|download|internet|connection/)) return sanchariResponses.offline[Math.floor(Math.random() * sanchariResponses.offline.length)];
-    if (msg.match(/book|reserve|ticket|purchase|order/)) return sanchariResponses.booking[Math.floor(Math.random() * sanchariResponses.booking.length)];
-    if (msg.match(/thank|thanks|thank you|appreciated/)) return 'You\'re welcome! Anything else I can help you with?';
-    if (msg.match(/how are you|doing|fine/)) return 'I\'m doing great! Ready to help you plan an amazing trip!';
+    // Greetings
+    if (msg.match(/hello|hi|hey|greet|good morning|good afternoon|good evening/)) {
+        return sanchariResponses.greetings[Math.floor(Math.random() * sanchariResponses.greetings.length)];
+    }
     
-    // Default responses
-    return 'That\'s interesting! Can you tell me more about what you\'re looking for? (Try asking about destinations, hotels, attractions, budget, weather, offline features, or bookings)';
+    // Check for specific place names first
+    const placeInfo = findPlaceInfo(message);
+    if (placeInfo) return placeInfo;
+    
+    // Nearby hotels
+    if (msg.match(/nearby hotel|hotel near|find hotel|show hotel|list hotel|hotels around|hotel nearby/)) {
+        const places = getPlacesData().hotels;
+        if (places.length === 0) {
+            return '📍 I don\'t have nearby hotel data yet. Please:\n\n1. Enable location access\n2. Visit the "Trip Planner" section to load nearby places\n3. Then ask me again!\n\nOr visit the "Hotels & Stays" section to see hotels near you.';
+        }
+        return getNearbyPlaces('hotels');
+    }
+    
+    // Nearby restaurants
+    if (msg.match(/nearby restaurant|restaurant near|find restaurant|show restaurant|list restaurant|restaurants around|where to eat|food near|dining near|restaurant nearby/)) {
+        const places = getPlacesData().restaurants;
+        if (places.length === 0) {
+            return '🍽️ I don\'t have nearby restaurant data yet. Please:\n\n1. Enable location access\n2. Visit the "Trip Planner" section to load nearby places\n3. Then ask me again!\n\nOr visit the "Trip Planner" section to see restaurants near you.';
+        }
+        return getNearbyPlaces('restaurants');
+    }
+    
+    // Nearby attractions
+    if (msg.match(/nearby attraction|attraction near|find attraction|show attraction|list attraction|attractions around|places to visit|things to see|sightseeing|attraction nearby/)) {
+        const places = getPlacesData().attractions;
+        if (places.length === 0) {
+            return '🏛️ I don\'t have nearby attraction data yet. Please:\n\n1. Enable location access\n2. Visit the "Trip Planner" section to load nearby places\n3. Then ask me again!\n\nOr visit the "Tourist Spots" section to see attractions near you.';
+        }
+        return getNearbyPlaces('attractions');
+    }
+    
+    // Nearby activities
+    if (msg.match(/nearby activity|activity near|find activity|show activity|list activity|activities around|things to do|what to do|activity nearby/)) {
+        const places = getPlacesData().activities;
+        if (places.length === 0) {
+            return '🌳 I don\'t have nearby activity data yet. Please:\n\n1. Enable location access\n2. Visit the "Trip Planner" section to load nearby places\n3. Then ask me again!\n\nOr visit the "Trip Planner" section to see activities near you.';
+        }
+        return getNearbyPlaces('activities');
+    }
+    
+    // Saved places
+    if (msg.match(/saved place|my saved|bookmarked|favorite place|my places/)) {
+        return getSavedPlacesInfo();
+    }
+    
+    // Bookings
+    if (msg.match(/my booking|my reservation|booked place|reservation|what did i book/)) {
+        return getBookingsInfo();
+    }
+    
+    // General hotel questions
+    if (msg.match(/hotel|stay|accommodation|room|lodge|where to stay/)) {
+        const places = getPlacesData().hotels;
+        if (places.length > 0) {
+            return `I found ${places.length} nearby hotels! ${getNearbyPlaces('hotels')}`;
+        }
+        return 'Looking for hotels? Enable location access and visit the Trip Planner section to see nearby hotels!';
+    }
+    
+    // General restaurant questions
+    if (msg.match(/restaurant|food|eat|dining|where to eat|hungry/)) {
+        const places = getPlacesData().restaurants;
+        if (places.length > 0) {
+            return `I found ${places.length} nearby restaurants! ${getNearbyPlaces('restaurants')}`;
+        }
+        return 'Looking for restaurants? Enable location access and visit the Trip Planner section to see nearby dining options!';
+    }
+    
+    // General attraction questions
+    if (msg.match(/attract|sight|see|landmark|monument|tourist|visit|places to see/)) {
+        const places = getPlacesData().attractions;
+        if (places.length > 0) {
+            return `I found ${places.length} nearby attractions! ${getNearbyPlaces('attractions')}`;
+        }
+        return 'Looking for attractions? Enable location access and visit the Trip Planner section to discover nearby places!';
+    }
+    
+    // Budget questions
+    if (msg.match(/budget|cheap|afford|cost|price|save|money|expensive/)) {
+        const budget = localStorage.getItem('userBudget');
+        const expenses = JSON.parse(localStorage.getItem('expenses') || '[]');
+        const totalSpent = expenses.reduce((sum, exp) => sum + exp.amount, 0);
+        const remaining = budget ? (parseFloat(budget) - totalSpent) : 0;
+        
+        if (budget) {
+            return `💰 **Your Budget Status:**\n\n` +
+                   `Total Budget: $${parseFloat(budget).toLocaleString()}\n` +
+                   `Spent: $${totalSpent.toLocaleString()}\n` +
+                   `Remaining: $${remaining.toLocaleString()}\n\n` +
+                   `Visit the Budget Tracker section to manage your expenses!`;
+        }
+        return 'Set your budget in the Budget Tracker section, and I can help you plan accordingly!';
+    }
+    
+    // Weather questions
+    if (msg.match(/weather|climate|season|temperature|rain|snow|hot|cold/)) {
+        return 'Check the Safety Alerts section for real-time weather conditions at your location!';
+    }
+    
+    // Location questions
+    if (msg.match(/where am i|my location|current location|where i am/)) {
+        const location = getUserLocation();
+        if (location) {
+            return `📍 Your current location:\n\nLatitude: ${location.lat.toFixed(4)}\nLongitude: ${location.lng.toFixed(4)}\n\nI can help you find places near you!`;
+        }
+        return 'Enable location access to see your current location and find nearby places!';
+    }
+    
+    // Help
+    if (msg.match(/help|what can you do|what do you do|how can you help|features/)) {
+        return `🤖 **I can help you with:**\n\n` +
+               `• Find nearby hotels, restaurants, attractions, and activities\n` +
+               `• Get information about specific places\n` +
+               `• Check your saved places and bookings\n` +
+               `• Budget and expense information\n` +
+               `• General travel advice\n\n` +
+               `Try asking: "Show me nearby restaurants" or "What hotels are nearby?"`;
+    }
+    
+    // Thank you
+    if (msg.match(/thank|thanks|thank you|appreciated|grateful/)) {
+        return 'You\'re welcome! Happy to help with your travel plans. Anything else you\'d like to know?';
+    }
+    
+    // How are you
+    if (msg.match(/how are you|doing|fine|how's it going/)) {
+        return 'I\'m doing great! Ready to help you discover amazing places and plan your perfect trip! 🌍';
+    }
+    
+    // Default response
+    return 'I can help you find information about nearby places! Try asking:\n\n' +
+           '• "Show me nearby hotels"\n' +
+           '• "Find restaurants near me"\n' +
+           '• "What attractions are nearby?"\n' +
+           '• "Show my saved places"\n' +
+           '• "What are my bookings?"\n\n' +
+           'Or ask about a specific place by name!';
 }
 
 // Send message function
@@ -85,13 +319,18 @@ function sendMessage() {
     }, 500);
 }
 
-// Add message to chat
+// Add message to chat with formatting support
 function addMessage(message, className) {
     const messageDiv = document.createElement('div');
     messageDiv.className = 'message ' + className;
     
+    // Format message (support for **bold** and line breaks)
+    const formattedMessage = message
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\n/g, '<br>');
+    
     const messageParagraph = document.createElement('p');
-    messageParagraph.textContent = message;
+    messageParagraph.innerHTML = formattedMessage;
     
     messageDiv.appendChild(messageParagraph);
     chatMessages.appendChild(messageDiv);
@@ -100,29 +339,68 @@ function addMessage(message, className) {
     chatMessages.scrollTop = chatMessages.scrollHeight;
 }
 
-// Event listeners
-sendChatBtn.addEventListener('click', sendMessage);
-
-chatInput.addEventListener('keypress', (e) => {
-    if (e.key === 'Enter') {
-        sendMessage();
-    }
-});
-
-// Quick suggestion buttons (optional enhancement)
-const quickQuestions = [
-    'Show me popular destinations',
-    'Find budget hotels',
-    'Nearby attractions',
-    'Best time to visit',
-    'Offline maps'
-];
-
-// Function to add quick suggestions (can be added to UI)
-function addQuickSuggestions() {
-    // This would add quick suggestion buttons if needed
-    console.log('Quick suggestions available:', quickQuestions);
+// Event listeners - wait for DOM to be ready
+if (sendChatBtn) {
+    sendChatBtn.addEventListener('click', sendMessage);
 }
 
-// Initialize chatbot
-addQuickSuggestions();
+if (chatInput) {
+    chatInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            sendMessage();
+        }
+    });
+}
+
+// Add quick suggestion buttons
+function addQuickSuggestions() {
+    const quickQuestions = [
+        'Show nearby hotels',
+        'Find restaurants',
+        'Nearby attractions',
+        'My saved places',
+        'My bookings'
+    ];
+
+    // Add quick suggestion buttons to chat input area
+    const chatbotInput = document.querySelector('.chatbot-input');
+    if (chatbotInput && !document.getElementById('quickSuggestions')) {
+        const suggestionsDiv = document.createElement('div');
+        suggestionsDiv.id = 'quickSuggestions';
+        suggestionsDiv.style.cssText = 'display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; padding: 0 10px;';
+        
+        quickQuestions.forEach(question => {
+            const btn = document.createElement('button');
+            btn.textContent = question;
+            btn.style.cssText = 'padding: 6px 12px; background: var(--light-bg); border: 1px solid var(--border-color); border-radius: 15px; font-size: 12px; cursor: pointer; color: var(--text-dark); transition: all 0.3s ease;';
+            btn.addEventListener('mouseenter', () => {
+                btn.style.background = 'var(--primary-color)';
+                btn.style.color = 'white';
+                btn.style.borderColor = 'var(--primary-color)';
+            });
+            btn.addEventListener('mouseleave', () => {
+                btn.style.background = 'var(--light-bg)';
+                btn.style.color = 'var(--text-dark)';
+                btn.style.borderColor = 'var(--border-color)';
+            });
+            btn.addEventListener('click', () => {
+                if (chatInput) {
+                    chatInput.value = question;
+                    sendMessage();
+                }
+            });
+            suggestionsDiv.appendChild(btn);
+        });
+        
+        chatbotInput.insertBefore(suggestionsDiv, chatInput);
+    }
+}
+
+// Initialize chatbot when DOM is ready
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+        setTimeout(addQuickSuggestions, 500);
+    });
+} else {
+    setTimeout(addQuickSuggestions, 500);
+}

@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking & Payment - India Travel</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #ff6b35;
+            --secondary: #004e89;
+            --accent: #f7b32b;
+            --success: #4caf50;
+            --error: #f44336;
+            --text: #333;
+            --light: #f5f5f5;
+            --border: #ddd;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text);
+            background: var(--light);
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+            color: white;
+            padding: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .booking-container {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 30px;
+            margin: 40px auto;
+            max-width: 1000px;
+        }
+
+        .booking-form {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+        }
+
+        .booking-summary {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+        }
+
+        h1 {
+            color: var(--secondary);
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        h2 {
+            color: var(--secondary);
+            margin: 25px 0 15px 0;
+            font-size: 18px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--accent);
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--secondary);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 5px rgba(255,107,53,0.3);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        button {
+            background: var(--primary);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            width: 100%;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        button.secondary {
+            background: var(--secondary);
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--light);
+        }
+
+        .summary-item label {
+            margin: 0;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .summary-item .value {
+            font-weight: bold;
+            color: var(--secondary);
+        }
+
+        .price-section {
+            background: linear-gradient(135deg, var(--light) 0%, white 100%);
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .total-price {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--primary);
+            text-align: center;
+        }
+
+        .price-breakdown {
+            font-size: 12px;
+            color: #666;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .payment-methods {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .payment-option {
+            padding: 15px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .payment-option:hover {
+            border-color: var(--primary);
+            background: rgba(255,107,53,0.05);
+        }
+
+        .payment-option.selected {
+            border-color: var(--primary);
+            background: rgba(255,107,53,0.1);
+        }
+
+        .payment-option i {
+            font-size: 24px;
+            color: var(--primary);
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .payment-option label {
+            margin: 0;
+            color: var(--text);
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .steps {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .step {
+            flex: 1;
+            text-align: center;
+            position: relative;
+        }
+
+        .step-number {
+            width: 40px;
+            height: 40px;
+            background: var(--light);
+            border: 2px solid var(--border);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-weight: bold;
+            color: var(--text);
+        }
+
+        .step.active .step-number {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .step.completed .step-number {
+            background: var(--success);
+            color: white;
+            border-color: var(--success);
+        }
+
+        .step-line {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            right: -50%;
+            height: 2px;
+            background: var(--border);
+            z-index: -1;
+        }
+
+        .step.completed .step-line {
+            background: var(--success);
+        }
+
+        .step.active .step-line {
+            background: var(--primary);
+        }
+
+        .step:last-child .step-line {
+            display: none;
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .alert-success {
+            background: #c8e6c9;
+            color: #2e7d32;
+            border-left: 4px solid #2e7d32;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border-left: 4px solid #ff9800;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border-left: 4px solid var(--primary);
+        }
+
+        .gst-breakdown {
+            background: var(--light);
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            font-size: 13px;
+        }
+
+        .gst-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 8px 0;
+        }
+
+        .terms-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .terms-checkbox input {
+            width: auto;
+            cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+            .booking-container {
+                grid-template-columns: 1fr;
+            }
+
+            .booking-summary {
+                position: static;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .payment-methods {
+                grid-template-columns: 1fr;
+            }
+
+            .steps {
+                flex-direction: column;
+            }
+
+            .step-line {
+                left: 20px;
+                top: 40px;
+                right: auto;
+                width: 2px;
+                height: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1 style="margin: 0; color: white;"><i class="fas fa-hotel"></i> Complete Your Booking</h1>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Progress Steps -->
+        <div class="steps" style="margin: 40px 0;">
+            <div class="step active">
+                <div class="step-number">1</div>
+                <p><strong>Booking Details</strong></p>
+                <div class="step-line"></div>
+            </div>
+            <div class="step" id="step-2">
+                <div class="step-number">2</div>
+                <p><strong>Payment Info</strong></p>
+                <div class="step-line"></div>
+            </div>
+            <div class="step" id="step-3">
+                <div class="step-number">3</div>
+                <p><strong>Confirmation</strong></p>
+                <div class="step-line"></div>
+            </div>
+        </div>
+
+        <div class="booking-container">
+            <!-- Left Side - Booking Form -->
+            <div class="booking-form">
+                <div id="step1-form">
+                    <h2><i class="fas fa-info-circle"></i> Guest Information</h2>
+                    
+                    <div class="form-group">
+                        <label>Full Name *</label>
+                        <input type="text" id="guest-name" placeholder="Enter your full name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Email Address *</label>
+                        <input type="email" id="guest-email" placeholder="your.email@example.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Phone Number *</label>
+                        <input type="tel" id="guest-phone" placeholder="+91 XXXXX XXXXX" required>
+                    </div>
+
+                    <h2 style="margin-top: 30px;"><i class="fas fa-calendar"></i> Stay Details</h2>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Check-in Date *</label>
+                            <input type="date" id="checkin-date" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Check-out Date *</label>
+                            <input type="date" id="checkout-date" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Number of Rooms *</label>
+                            <input type="number" id="num-rooms" value="1" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Number of Guests *</label>
+                            <input type="number" id="num-guests" value="2" min="1" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Room Type *</label>
+                        <select id="room-type" required>
+                            <option value="">Select Room Type</option>
+                            <option value="single">Single Room</option>
+                            <option value="double">Double Room</option>
+                            <option value="suite">Suite</option>
+                            <option value="deluxe">Deluxe Room</option>
+                            <option value="presidential">Presidential Suite</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Special Requests</label>
+                        <textarea id="special-requests" placeholder="e.g., high floor, near window, etc." rows="3"></textarea>
+                    </div>
+
+                    <button onclick="goToPayment()">Continue to Payment <i class="fas fa-arrow-right"></i></button>
+                </div>
+
+                <div id="step2-form" style="display: none;">
+                    <h2><i class="fas fa-credit-card"></i> Payment Method</h2>
+
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        <span>Your booking is secure. We accept multiple payment methods.</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Select Payment Method *</label>
+                    </div>
+
+                    <div class="payment-methods">
+                        <div class="payment-option" onclick="selectPayment('credit-card')">
+                            <i class="fas fa-credit-card"></i>
+                            <label>Credit Card</label>
+                        </div>
+                        <div class="payment-option" onclick="selectPayment('debit-card')">
+                            <i class="fas fa-credit-card"></i>
+                            <label>Debit Card</label>
+                        </div>
+                        <div class="payment-option" onclick="selectPayment('upi')">
+                            <i class="fas fa-mobile-alt"></i>
+                            <label>UPI</label>
+                        </div>
+                        <div class="payment-option" onclick="selectPayment('netbanking')">
+                            <i class="fas fa-bank"></i>
+                            <label>Net Banking</label>
+                        </div>
+                        <div class="payment-option" onclick="selectPayment('wallet')">
+                            <i class="fas fa-wallet"></i>
+                            <label>E-Wallet</label>
+                        </div>
+                        <div class="payment-option" onclick="selectPayment('emi')">
+                            <i class="fas fa-calendar-check"></i>
+                            <label>EMI</label>
+                        </div>
+                    </div>
+
+                    <input type="hidden" id="selected-payment" value="">
+
+                    <div id="card-details" style="display: none;">
+                        <h3 style="margin-top: 20px; color: var(--secondary); font-size: 16px;">Card Details</h3>
+                        
+                        <div class="form-group">
+                            <label>Cardholder Name *</label>
+                            <input type="text" placeholder="Name as on card" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Card Number *</label>
+                            <input type="text" placeholder="XXXX XXXX XXXX XXXX" maxlength="19" required>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Expiry Date *</label>
+                                <input type="text" placeholder="MM/YY" required>
+                            </div>
+                            <div class="form-group">
+                                <label>CVV *</label>
+                                <input type="password" placeholder="XXX" maxlength="4" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="upi-details" style="display: none;">
+                        <h3 style="margin-top: 20px; color: var(--secondary); font-size: 16px;">UPI Payment</h3>
+                        <div class="form-group">
+                            <label>UPI ID *</label>
+                            <input type="text" placeholder="yourname@bankname" required>
+                        </div>
+                    </div>
+
+                    <div id="netbanking-details" style="display: none;">
+                        <h3 style="margin-top: 20px; color: var(--secondary); font-size: 16px;">Net Banking</h3>
+                        <div class="form-group">
+                            <label>Select Bank *</label>
+                            <select required>
+                                <option value="">Choose your bank</option>
+                                <option value="sbi">State Bank of India (SBI)</option>
+                                <option value="hdfc">HDFC Bank</option>
+                                <option value="icici">ICICI Bank</option>
+                                <option value="axis">Axis Bank</option>
+                                <option value="kotak">Kotak Mahindra Bank</option>
+                                <option value="indusind">IndusInd Bank</option>
+                                <option value="yes">YES Bank</option>
+                                <option value="scb">Standard Chartered Bank</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-top: 20px;">
+                        <div class="terms-checkbox">
+                            <input type="checkbox" id="terms" required>
+                            <label for="terms" style="margin: 0;">I agree to the <a href="#">terms and conditions</a> and <a href="#">cancellation policy</a></label>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 10px;">
+                        <button onclick="backToDetails()" class="secondary" style="flex: 1;">← Back</button>
+                        <button onclick="processPayment()" style="flex: 1;">Complete Booking →</button>
+                    </div>
+                </div>
+
+                <div id="step3-form" style="display: none; text-align: center;">
+                    <div style="margin: 30px 0;">
+                        <i class="fas fa-check-circle" style="font-size: 80px; color: var(--success); margin-bottom: 20px; display: block;"></i>
+                    </div>
+                    
+                    <h2 style="border: none; color: var(--success); font-size: 24px;">Booking Confirmed!</h2>
+                    
+                    <div class="alert alert-success" style="justify-content: center; margin-top: 20px;">
+                        <i class="fas fa-check"></i>
+                        <span>Your booking has been confirmed successfully</span>
+                    </div>
+
+                    <div style="background: var(--light); padding: 20px; border-radius: 8px; margin: 20px 0; text-align: left;">
+                        <h3 style="margin-bottom: 15px; border: none; color: var(--secondary);">Booking Confirmation</h3>
+                        
+                        <div class="summary-item">
+                            <label>Confirmation ID</label>
+                            <span class="value" id="confirmation-id">IND-2025-123456</span>
+                        </div>
+                        
+                        <div class="summary-item">
+                            <label>Hotel Name</label>
+                            <span class="value" id="final-hotel-name">Hotel Name</span>
+                        </div>
+                        
+                        <div class="summary-item">
+                            <label>Check-in Date</label>
+                            <span class="value" id="final-checkin">-</span>
+                        </div>
+                        
+                        <div class="summary-item">
+                            <label>Check-out Date</label>
+                            <span class="value" id="final-checkout">-</span>
+                        </div>
+                        
+                        <div class="summary-item">
+                            <label>Total Nights</label>
+                            <span class="value" id="final-nights">-</span>
+                        </div>
+                        
+                        <div class="summary-item">
+                            <label>Total Amount Paid</label>
+                            <span class="value" id="final-amount">₹0</span>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <i class="fas fa-envelope"></i>
+                        <span>Confirmation details have been sent to <strong id="final-email">your email</strong></span>
+                    </div>
+
+                    <h3 style="margin-top: 30px; color: var(--secondary); border: none; font-size: 16px;">What's Next?</h3>
+                    <ul style="text-align: left; margin: 15px 0; padding-left: 20px;">
+                        <li>You'll receive a confirmation email with all booking details</li>
+                        <li>Hotel will contact you for pre-arrival arrangements</li>
+                        <li>You can modify or cancel your booking up to 48 hours before check-in</li>
+                        <li>Keep your confirmation ID for check-in</li>
+                    </ul>
+
+                    <button onclick="viewMyBookings()" style="margin-top: 20px;">View My Bookings</button>
+                    <button onclick="bookAnother()" class="secondary">Book Another Property</button>
+                </div>
+            </div>
+
+            <!-- Right Side - Summary -->
+            <div class="booking-summary">
+                <h2 style="border: none; margin-top: 0;">Booking Summary</h2>
+
+                <div style="background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%); color: white; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                    <div style="font-size: 12px; opacity: 0.9;">Grand Hotel Delhi</div>
+                    <div style="font-size: 14px; margin-top: 5px;">⭐⭐⭐⭐ (4.7)</div>
+                    <div style="font-size: 12px; margin-top: 8px;">📍 Connaught Place, Delhi</div>
+                </div>
+
+                <div class="summary-item">
+                    <label>Check-in</label>
+                    <span class="value">-</span>
+                </div>
+
+                <div class="summary-item">
+                    <label>Check-out</label>
+                    <span class="value">-</span>
+                </div>
+
+                <div class="summary-item">
+                    <label>Number of Nights</label>
+                    <span class="value" id="summary-nights">-</span>
+                </div>
+
+                <div class="summary-item">
+                    <label>Room Type</label>
+                    <span class="value">-</span>
+                </div>
+
+                <div class="summary-item">
+                    <label>Number of Rooms</label>
+                    <span class="value" id="summary-rooms">1</span>
+                </div>
+
+                <div class="gst-breakdown">
+                    <div class="gst-row">
+                        <span>Base Price (per night)</span>
+                        <strong id="price-per-night">₹8,000</strong>
+                    </div>
+                    <div class="gst-row">
+                        <span>Total Rooms</span>
+                        <strong id="price-rooms">₹8,000</strong>
+                    </div>
+                    <div class="gst-row">
+                        <span>GST (18%)</span>
+                        <strong id="price-gst">₹1,440</strong>
+                    </div>
+                    <div class="gst-row">
+                        <span>Taxes & Fees</span>
+                        <strong id="price-taxes">₹500</strong>
+                    </div>
+                </div>
+
+                <div class="price-section">
+                    <div class="total-price" id="total-price">₹9,940</div>
+                    <div class="price-breakdown">Inclusive of all taxes</div>
+                </div>
+
+                <div class="alert alert-success">
+                    <i class="fas fa-shield-alt"></i>
+                    <span><strong>Secure Payment:</strong> Your payment is encrypted and safe</span>
+                </div>
+
+                <div class="alert alert-info" style="margin-bottom: 0;">
+                    <i class="fas fa-info-circle"></i>
+                    <span><strong>Free Cancellation:</strong> Until 48 hours before check-in</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function selectPayment(method) {
+            // Remove previous selection
+            document.querySelectorAll('.payment-option').forEach(el => el.classList.remove('selected'));
+            
+            // Add selection to clicked element
+            event.target.closest('.payment-option').classList.add('selected');
+            
+            // Store selected method
+            document.getElementById('selected-payment').value = method;
+            
+            // Show/hide relevant details
+            document.getElementById('card-details').style.display = method.includes('card') ? 'block' : 'none';
+            document.getElementById('upi-details').style.display = method === 'upi' ? 'block' : 'none';
+            document.getElementById('netbanking-details').style.display = method === 'netbanking' ? 'block' : 'none';
+        }
+
+        function goToPayment() {
+            // Validate form
+            if (!document.getElementById('guest-name').value || !document.getElementById('guest-email').value) {
+                alert('Please fill in all required fields');
+                return;
+            }
+
+            // Move to payment step
+            document.getElementById('step1-form').style.display = 'none';
+            document.getElementById('step2-form').style.display = 'block';
+            
+            // Update step indicator
+            document.querySelector('.step.active').classList.remove('active');
+            document.querySelector('.step.active').classList.add('completed');
+            document.getElementById('step-2').classList.add('active');
+        }
+
+        function backToDetails() {
+            document.getElementById('step2-form').style.display = 'none';
+            document.getElementById('step1-form').style.display = 'block';
+            
+            document.querySelector('.step.active').classList.remove('active');
+            document.querySelector('.step.completed').classList.remove('completed');
+            document.querySelector('.step').classList.add('active');
+        }
+
+        function processPayment() {
+            if (!document.getElementById('selected-payment').value) {
+                alert('Please select a payment method');
+                return;
+            }
+
+            if (!document.getElementById('terms').checked) {
+                alert('Please accept terms and conditions');
+                return;
+            }
+
+            // Simulate payment processing
+            document.getElementById('step2-form').style.display = 'none';
+            document.getElementById('step3-form').style.display = 'block';
+            
+            // Update steps
+            document.getElementById('step-2').classList.remove('active');
+            document.getElementById('step-2').classList.add('completed');
+            document.getElementById('step-3').classList.add('active');
+            
+            // Generate confirmation
+            document.getElementById('confirmation-id').textContent = 'IND-' + Date.now();
+            document.getElementById('final-email').textContent = document.getElementById('guest-email').value;
+            document.getElementById('final-amount').textContent = '₹9,940';
+        }
+
+        function viewMyBookings() {
+            alert('Redirecting to your bookings page...');
+        }
+
+        function bookAnother() {
+            location.href = 'india-index.html';
+        }
+    </script>
+</body>
+</html>

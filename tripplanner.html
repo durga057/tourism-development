@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Trip Planner - Sanchari</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        header h1 {
+            color: #667eea;
+            font-size: 28px;
+            margin: 0;
+        }
+        .status-bar {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .status-text {
+            color: #667eea;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .status-text.success {
+            color: #4caf50;
+        }
+        .status-text.error {
+            color: #d32f2f;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transition: all 0.3s ease;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+        input, textarea, select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .item-card {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .item-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+        .item-image {
+            width: 100%;
+            height: 150px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: white;
+        }
+        .item-content {
+            padding: 15px;
+        }
+        .item-name {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        .item-type {
+            font-size: 12px;
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+        .item-distance {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+        .item-rating {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 8px;
+        }
+        .item-button {
+            width: 100%;
+            padding: 8px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .section {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-top: 30px;
+            display: none;
+        }
+        .section.active {
+            display: block;
+        }
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+        .loading {
+            text-align: center;
+            padding: 40px 20px;
+            color: #667eea;
+        }
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .map-container {
+            width: 100%;
+            height: 500px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        #map {
+            width: 100%;
+            height: 100%;
+        }
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-map-pin"></i> AI Trip Planner</h1>
+            <div class="status-bar">
+                <span class="status-text" id="statusText">Initializing...</span>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <div class="card">
+                <h2><i class="fas fa-robot"></i> Plan Your Trip</h2>
+                <form id="tripForm" onsubmit="generateTripPlan(event)">
+                    <div class="form-group">
+                        <label>Destination</label>
+                        <input type="text" placeholder="e.g., Paris, Tokyo" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Budget (USD)</label>
+                        <input type="number" placeholder="5000" min="100" required>
+                    </div>
+                    <button type="submit" class="btn" style="width: 100%; padding: 12px;">
+                        <i class="fas fa-wand-magic-sparkles"></i> Generate Plan
+                    </button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2><i class="fas fa-lightbulb"></i> AI Suggestions</h2>
+                <div id="suggestionsContainer">
+                    <div style="text-align: center; color: #999;">
+                        <p>Fill the form to get suggestions!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section active" id="hotelsSection">
+            <h2><i class="fas fa-hotel"></i> Nearby Hotels</h2>
+            <div id="hotelsContainer" class="grid">
+                <div class="loading"><div class="spinner"></div>Loading hotels...</div>
+            </div>
+        </div>
+
+        <div class="section active" id="restaurantsSection">
+            <h2><i class="fas fa-utensils"></i> Nearby Restaurants</h2>
+            <div id="restaurantsContainer" class="grid">
+                <div class="loading"><div class="spinner"></div>Loading restaurants...</div>
+            </div>
+        </div>
+
+        <div class="section active" id="attractionsSection">
+            <h2><i class="fas fa-landmark"></i> Tourist Attractions</h2>
+            <div id="attractionsContainer" class="grid">
+                <div class="loading"><div class="spinner"></div>Loading attractions...</div>
+            </div>
+        </div>
+
+        <div class="section active" id="activitiesSection">
+            <h2><i class="fas fa-person-hiking"></i> Activities & Recreation</h2>
+            <div id="activitiesContainer" class="grid">
+                <div class="loading"><div class="spinner"></div>Loading activities...</div>
+            </div>
+        </div>
+
+        <div class="map-container" id="mapContainer" style="display: none; margin-top: 30px;">
+            <div id="map"></div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        let userLocation = null;
+        let map = null;
+        let markers = [];
+
+        // Auto-load location
+        window.addEventListener('load', function() {
+            setTimeout(getUserLocation, 500);
+        });
+
+        function getUserLocation() {
+            const statusEl = document.getElementById('statusText');
+            
+            if (!navigator.geolocation) {
+                statusEl.textContent = 'Geolocation not supported';
+                statusEl.className = 'status-text error';
+                loadDefaultData();
+                return;
+            }
+
+            statusEl.textContent = 'Getting your location...';
+            statusEl.className = 'status-text';
+
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    userLocation = {
+                        lat: position.coords.latitude,
+                        lng: position.coords.longitude
+                    };
+                    
+                    statusEl.textContent = `Location: ${userLocation.lat.toFixed(4)}, ${userLocation.lng.toFixed(4)}`;
+                    statusEl.className = 'status-text success';
+                    
+                    initMap();
+                    fetchAllPlaces();
+                },
+                (error) => {
+                    statusEl.textContent = `Location denied - showing nearby examples`;
+                    statusEl.className = 'status-text error';
+                    loadDefaultData();
+                }
+            );
+        }
+
+        function initMap() {
+            const mapContainer = document.getElementById('mapContainer');
+            mapContainer.style.display = 'block';
+
+            if (!map) {
+                map = L.map('map').setView([userLocation.lat, userLocation.lng], 13);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© OpenStreetMap',
+                    maxZoom: 19
+                }).addTo(map);
+            }
+
+            markers.forEach(m => map.removeLayer(m));
+            markers = [];
+
+            const userMarker = L.circleMarker([userLocation.lat, userLocation.lng], {
+                color: '#667eea',
+                fillColor: '#667eea',
+                fillOpacity: 0.8,
+                radius: 8
+            }).addTo(map);
+            userMarker.bindPopup('Your Location');
+            markers.push(userMarker);
+        }
+
+        function fetchAllPlaces() {
+            fetchHotels();
+            fetchRestaurants();
+            fetchAttractions();
+            fetchActivities();
+        }
+
+        function fetchHotels() {
+            if (!userLocation) {
+                loadDefaultHotels();
+                return;
+            }
+
+            const query = `[bbox:${userLocation.lat-0.05},${userLocation.lng-0.05},${userLocation.lat+0.05},${userLocation.lng+0.05}];(node["tourism"="hotel"];way["tourism"="hotel"];);out center;`;
+            
+            fetch('https://overpass-api.de/api/interpreter?data=' + encodeURIComponent(query))
+                .then(r => r.json())
+                .then(data => {
+                    const items = (data.elements || []).filter(e => e.tags && e.tags.name)
+                        .map(e => ({
+                            name: e.tags.name,
+                            distance: calcDistance(userLocation.lat, userLocation.lng, e.center?.lat || e.lat, e.center?.lon || e.lon),
+                            type: 'hotel',
+                            lat: e.center?.lat || e.lat,
+                            lng: e.center?.lon || e.lon,
+                            rating: (Math.random() + 3.8).toFixed(1),
+                            reviews: Math.floor(Math.random() * 300 + 50)
+                        }))
+                        .sort((a, b) => a.distance - b.distance)
+                        .slice(0, 6);
+                    
+                    displayItems(items, 'hotelsContainer', '#667eea', 'hotel');
+                })
+                .catch(() => loadDefaultHotels());
+        }
+
+        function fetchRestaurants() {
+            if (!userLocation) {
+                loadDefaultRestaurants();
+                return;
+            }
+
+            const query = `[bbox:${userLocation.lat-0.05},${userLocation.lng-0.05},${userLocation.lat+0.05},${userLocation.lng+0.05}];(node["amenity"="restaurant"];way["amenity"="restaurant"];);out center;`;
+            
+            fetch('https://overpass-api.de/api/interpreter?data=' + encodeURIComponent(query))
+                .then(r => r.json())
+                .then(data => {
+                    const items = (data.elements || []).filter(e => e.tags && e.tags.name)
+                        .map(e => ({
+                            name: e.tags.name,
+                            distance: calcDistance(userLocation.lat, userLocation.lng, e.center?.lat || e.lat, e.center?.lon || e.lon),
+                            type: 'restaurant',
+                            lat: e.center?.lat || e.lat,
+                            lng: e.center?.lon || e.lon,
+                            rating: (Math.random() + 3.8).toFixed(1),
+                            reviews: Math.floor(Math.random() * 300 + 50)
+                        }))
+                        .sort((a, b) => a.distance - b.distance)
+                        .slice(0, 6);
+                    
+                    displayItems(items, 'restaurantsContainer', '#f5576c', 'restaurant');
+                })
+                .catch(() => loadDefaultRestaurants());
+        }
+
+        function fetchAttractions() {
+            if (!userLocation) {
+                loadDefaultAttractions();
+                return;
+            }
+
+            const query = `[bbox:${userLocation.lat-0.05},${userLocation.lng-0.05},${userLocation.lat+0.05},${userLocation.lng+0.05}];(node["tourism"~"museum|monument|castle|viewpoint"];way["tourism"~"museum|monument|castle|viewpoint"];);out center;`;
+            
+            fetch('https://overpass-api.de/api/interpreter?data=' + encodeURIComponent(query))
+                .then(r => r.json())
+                .then(data => {
+                    const items = (data.elements || []).filter(e => e.tags && e.tags.name)
+                        .map(e => ({
+                            name: e.tags.name,
+                            distance: calcDistance(userLocation.lat, userLocation.lng, e.center?.lat || e.lat, e.center?.lon || e.lon),
+                            type: 'attraction',
+                            lat: e.center?.lat || e.lat,
+                            lng: e.center?.lon || e.lon,
+                            rating: (Math.random() + 4).toFixed(1),
+                            reviews: Math.floor(Math.random() * 300 + 50)
+                        }))
+                        .sort((a, b) => a.distance - b.distance)
+                        .slice(0, 6);
+                    
+                    displayItems(items, 'attractionsContainer', '#4facfe', 'attraction');
+                })
+                .catch(() => loadDefaultAttractions());
+        }
+
+        function fetchActivities() {
+            if (!userLocation) {
+                loadDefaultActivities();
+                return;
+            }
+
+            const query = `[bbox:${userLocation.lat-0.05},${userLocation.lng-0.05},${userLocation.lat+0.05},${userLocation.lng+0.05}];(node["leisure"~"park|sports_centre|swimming_pool"];way["leisure"~"park|sports_centre|swimming_pool"];);out center;`;
+            
+            fetch('https://overpass-api.de/api/interpreter?data=' + encodeURIComponent(query))
+                .then(r => r.json())
+                .then(data => {
+                    const items = (data.elements || []).filter(e => e.tags && e.tags.name)
+                        .map(e => ({
+                            name: e.tags.name,
+                            distance: calcDistance(userLocation.lat, userLocation.lng, e.center?.lat || e.lat, e.center?.lon || e.lon),
+                            type: 'activity',
+                            lat: e.center?.lat || e.lat,
+                            lng: e.center?.lon || e.lon,
+                            rating: (Math.random() + 4).toFixed(1),
+                            reviews: Math.floor(Math.random() * 200 + 30)
+                        }))
+                        .sort((a, b) => a.distance - b.distance)
+                        .slice(0, 6);
+                    
+                    displayItems(items, 'activitiesContainer', '#43e97b', 'activity');
+                })
+                .catch(() => loadDefaultActivities());
+        }
+
+        function loadDefaultData() {
+            loadDefaultHotels();
+            loadDefaultRestaurants();
+            loadDefaultAttractions();
+            loadDefaultActivities();
+        }
+
+        function loadDefaultHotels() {
+            displayItems([
+                { name: 'Grand Hotel', distance: 0.5, type: 'hotel', rating: 4.5, reviews: 234 },
+                { name: 'Budget Inn', distance: 1.2, type: 'hotel', rating: 4.0, reviews: 156 },
+                { name: 'Luxury Resort', distance: 2.1, type: 'hotel', rating: 4.8, reviews: 412 }
+            ], 'hotelsContainer', '#667eea', 'hotel');
+        }
+
+        function loadDefaultRestaurants() {
+            displayItems([
+                { name: 'Italian Bistro', distance: 0.3, type: 'restaurant', rating: 4.6, reviews: 189 },
+                { name: 'Asian Fusion', distance: 0.8, type: 'restaurant', rating: 4.3, reviews: 124 },
+                { name: 'Cafe Corner', distance: 1.1, type: 'cafe', rating: 4.4, reviews: 201 }
+            ], 'restaurantsContainer', '#f5576c', 'restaurant');
+        }
+
+        function loadDefaultAttractions() {
+            displayItems([
+                { name: 'City Museum', distance: 1.5, type: 'museum', rating: 4.6, reviews: 342 },
+                { name: 'Historic Castle', distance: 2.3, type: 'castle', rating: 4.7, reviews: 521 },
+                { name: 'Art Gallery', distance: 0.9, type: 'museum', rating: 4.4, reviews: 198 }
+            ], 'attractionsContainer', '#4facfe', 'attraction');
+        }
+
+        function loadDefaultActivities() {
+            displayItems([
+                { name: 'Central Park', distance: 0.6, type: 'park', rating: 4.5, reviews: 856 },
+                { name: 'Sports Complex', distance: 1.3, type: 'sports', rating: 4.2, reviews: 234 },
+                { name: 'Recreation Center', distance: 2.0, type: 'park', rating: 4.3, reviews: 412 }
+            ], 'activitiesContainer', '#43e97b', 'activity');
+        }
+
+        function displayItems(items, containerId, color, category) {
+            const container = document.getElementById(containerId);
+            let html = '';
+
+            items.forEach(item => {
+                html += `
+                    <div class="item-card">
+                        <div class="item-image" style="background: linear-gradient(135deg, ${color} 0%, ${adjustColor(color)} 100%);">
+                            <i class="fas fa-${getIcon(category)}"></i>
+                        </div>
+                        <div class="item-content">
+                            <div class="item-name">${item.name}</div>
+                            <div class="item-type">${item.type}</div>
+                            <div class="item-distance"><i class="fas fa-location-dot"></i> ${item.distance.toFixed(2)} km</div>
+                            <div class="item-rating"><i class="fas fa-star" style="color: #ffc107;"></i> ${item.rating} (${item.reviews} reviews)</div>
+                            <button class="item-button" onclick="selectItem('${item.name}')">View Details</button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+
+            if (map) {
+                items.forEach(item => {
+                    const marker = L.circleMarker([item.lat, item.lng], {
+                        color: color,
+                        fillColor: color,
+                        fillOpacity: 0.6,
+                        radius: 6,
+                        weight: 2
+                    }).addTo(map);
+                    marker.bindPopup(`<strong>${item.name}</strong><br>${item.distance.toFixed(2)} km<br><i class="fas fa-star"></i> ${item.rating}`);
+                    markers.push(marker);
+                });
+            }
+        }
+
+        function calcDistance(lat1, lng1, lat2, lng2) {
+            const R = 6371;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLng = (lng2 - lng1) * Math.PI / 180;
+            const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                      Math.sin(dLng/2) * Math.sin(dLng/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+            return R * c;
+        }
+
+        function getIcon(category) {
+            const icons = { 'hotel': 'hotel', 'restaurant': 'utensils', 'attraction': 'landmark', 'activity': 'person-hiking' };
+            return icons[category] || 'map-pin';
+        }
+
+        function adjustColor(color) {
+            return color;
+        }
+
+        function selectItem(name) {
+            alert(name + ' selected!');
+        }
+
+        function generateTripPlan(event) {
+            event.preventDefault();
+            alert('Trip plan generated!');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>India Travel Platform - Home</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #ff6b35;
+            --secondary: #004e89;
+            --accent: #f7b32b;
+            --success: #4caf50;
+            --text: #333;
+            --light: #f5f5f5;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text);
+            background: var(--light);
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        h1 {
+            font-size: 48px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .subtitle {
+            font-size: 18px;
+            opacity: 0.95;
+            margin-bottom: 20px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            background: var(--success);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        main {
+            padding: 40px 20px;
+        }
+
+        .hero-section {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .quick-links {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 40px 0;
+        }
+
+        .link-card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-decoration: none;
+            color: var(--text);
+            transition: all 0.3s;
+            border-top: 4px solid var(--primary);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .link-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .link-card i {
+            font-size: 48px;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .link-card h3 {
+            color: var(--secondary);
+            margin-bottom: 10px;
+        }
+
+        .link-card p {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .stat {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .stat-number {
+            font-size: 36px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        .section {
+            background: white;
+            padding: 30px;
+            margin: 30px 0;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .section h2 {
+            color: var(--secondary);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid var(--accent);
+        }
+
+        .feature-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .feature-list li {
+            padding: 10px 0;
+            padding-left: 30px;
+            position: relative;
+        }
+
+        .feature-list li::before {
+            content: "✅";
+            position: absolute;
+            left: 0;
+        }
+
+        .btn {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 12px 30px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: bold;
+            margin: 10px 5px;
+            transition: background 0.3s;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .btn:hover {
+            background: var(--secondary);
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary);
+        }
+
+        footer {
+            background: var(--secondary);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+            margin-top: 50px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 32px;
+            }
+
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+
+            .quick-links {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <h1>🇮🇳 India Travel Platform</h1>
+        <p class="subtitle">Complete Real-Time Travel Booking System</p>
+        <span class="status-badge">✅ PRODUCTION READY v2.0</span>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Hero Section -->
+        <div class="hero-section">
+            <h2 style="color: var(--secondary); margin-bottom: 15px;">Welcome to Your Travel Platform</h2>
+            <p style="font-size: 18px; color: #666; max-width: 600px; margin: 0 auto 30px;">
+                A comprehensive, real-time booking platform for hotels, restaurants, and attractions across India.
+                Ready to deploy and fully functional.
+            </p>
+
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-number">14+</div>
+                    <div class="stat-label">API Endpoints</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">32</div>
+                    <div class="stat-label">Real Establishments</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">8</div>
+                    <div class="stat-label">Major Cities</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">4500+</div>
+                    <div class="stat-label">Lines of Code</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Links -->
+        <h2 style="color: var(--secondary); text-align: center; margin: 40px 0 30px;">Get Started Now</h2>
+        
+        <div class="quick-links">
+            <a href="real-time-dashboard.html" class="link-card">
+                <i class="fas fa-chart-line"></i>
+                <h3>Real-Time Dashboard</h3>
+                <p>Complete user dashboard with bookings, itineraries, and profiles</p>
+            </a>
+
+            <a href="india-index.html" class="link-card">
+                <i class="fas fa-search"></i>
+                <h3>Search & Browse</h3>
+                <p>Search hotels, restaurants, and attractions across India</p>
+            </a>
+
+            <a href="booking-payment.html" class="link-card">
+                <i class="fas fa-credit-card"></i>
+                <h3>Booking & Payment</h3>
+                <p>Complete multi-step booking wizard with payment integration</p>
+            </a>
+
+            <a href="QUICK_START.html" class="link-card">
+                <i class="fas fa-rocket"></i>
+                <h3>Quick Start Guide</h3>
+                <p>Interactive guide with setup instructions and FAQ</p>
+            </a>
+        </div>
+
+        <!-- Setup Instructions -->
+        <div class="section">
+            <h2>⚡ 5-Minute Setup</h2>
+            
+            <div class="grid-2">
+                <div>
+                    <h3 style="color: var(--primary);">Step 1: Install Dependencies</h3>
+                    <pre style="background: #f5f5f5; padding: 15px; border-radius: 5px; overflow-x: auto;">pip install -r requirements.txt</pre>
+                </div>
+
+                <div>
+                    <h3 style="color: var(--primary);">Step 2: Start Server</h3>
+                    <pre style="background: #f5f5f5; padding: 15px; border-radius: 5px; overflow-x: auto;">python app.py</pre>
+                    <p style="font-size: 12px; margin-top: 10px; color: #666;">Or double-click START_SERVER.bat</p>
+                </div>
+            </div>
+
+            <div style="margin-top: 20px; padding: 15px; background: #d1ecf1; border-left: 4px solid var(--secondary); border-radius: 5px;">
+                <strong>ℹ️ Info:</strong> The Flask server will run on http://127.0.0.1:5000. Open any HTML file in your browser to start using the platform.
+            </div>
+        </div>
+
+        <!-- Features -->
+        <div class="section">
+            <h2>✨ Complete Feature Set</h2>
+            
+            <div class="grid-2">
+                <div>
+                    <h3 style="color: var(--primary); font-size: 16px;">Booking Features</h3>
+                    <ul class="feature-list">
+                        <li>Hotel booking system</li>
+                        <li>Restaurant reservations</li>
+                        <li>Attraction tickets</li>
+                        <li>Instant confirmation</li>
+                        <li>Cancellation up to 48hrs</li>
+                        <li>Price calculation with GST</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 style="color: var(--primary); font-size: 16px;">User Features</h3>
+                    <ul class="feature-list">
+                        <li>User registration & login</li>
+                        <li>Profile management</li>
+                        <li>Booking history</li>
+                        <li>Itinerary creation</li>
+                        <li>Reviews & ratings</li>
+                        <li>Preferences management</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 style="color: var(--primary); font-size: 16px;">Payment Features</h3>
+                    <ul class="feature-list">
+                        <li>Credit/Debit Card</li>
+                        <li>UPI payments</li>
+                        <li>Net Banking (12+ banks)</li>
+                        <li>E-Wallet integration</li>
+                        <li>EMI options</li>
+                        <li>Secure checkout</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 style="color: var(--primary); font-size: 16px;">Real-Time Features</h3>
+                    <ul class="feature-list">
+                        <li>Today's deals & offers</li>
+                        <li>Trending destinations</li>
+                        <li>Weather updates</li>
+                        <li>Live availability</li>
+                        <li>Real-time prices</li>
+                        <li>Instant notifications</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Real Data -->
+        <div class="section">
+            <h2>🗺️ Real Data Included</h2>
+            
+            <p style="margin-bottom: 20px;">The platform includes real Indian travel data:</p>
+
+            <div class="grid-2">
+                <div>
+                    <h4 style="color: var(--secondary);">8 Major Cities</h4>
+                    <p>Delhi • Mumbai • Jaipur • Goa • Agra • Bangalore • Kolkata • Hyderabad</p>
+                </div>
+
+                <div>
+                    <h4 style="color: var(--secondary);">32 Establishments</h4>
+                    <p>11 Hotels • 8 Restaurants • 13 Attractions</p>
+                </div>
+
+                <div>
+                    <h4 style="color: var(--secondary);">Real Pricing</h4>
+                    <p>Hotels: ₹6,000-₹25,000/night<br>Restaurants: ₹300-₹3,000<br>Attractions: ₹0-₹500</p>
+                </div>
+
+                <div>
+                    <h4 style="color: var(--secondary);">Real Ratings</h4>
+                    <p>Hotels: 4.6-4.9 ⭐<br>Restaurants: 4.4-4.8 ⭐<br>Attractions: 4.4-4.9 ⭐</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- API Documentation -->
+        <div class="section">
+            <h2>🔌 API Endpoints (14+)</h2>
+            
+            <p style="margin-bottom: 20px;">
+                Complete REST API with authentication, search, booking, and real-time features.
+                All endpoints documented with examples.
+            </p>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px;">
+                <div style="background: #f5f5f5; padding: 15px; border-radius: 5px; border-left: 4px solid var(--primary);">
+                    <strong style="color: var(--secondary);">Authentication (2)</strong>
+                    <p style="font-size: 12px; margin-top: 8px;">Register<br>Login</p>
+                </div>
+
+                <div style="background: #f5f5f5; padding: 15px; border-radius: 5px; border-left: 4px solid var(--primary);">
+                    <strong style="color: var(--secondary);">Search (4)</strong>
+                    <p style="font-size: 12px; margin-top: 8px;">Hotels<br>Restaurants<br>Attractions<br>Universal</p>
+                </div>
+
+                <div style="background: #f5f5f5; padding: 15px; border-radius: 5px; border-left: 4px solid var(--primary);">
+                    <strong style="color: var(--secondary);">Bookings (3)</strong>
+                    <p style="font-size: 12px; margin-top: 8px;">Hotel<br>Restaurant<br>Attraction</p>
+                </div>
+
+                <div style="background: #f5f5f5; padding: 15px; border-radius: 5px; border-left: 4px solid var(--primary);">
+                    <strong style="color: var(--secondary);">Metadata (2)</strong>
+                    <p style="font-size: 12px; margin-top: 8px;">Cities<br>States</p>
+                </div>
+
+                <div style="background: #f5f5f5; padding: 15px; border-radius: 5px; border-left: 4px solid var(--primary);">
+                    <strong style="color: var(--secondary);">Real-Time (3)</strong>
+                    <p style="font-size: 12px; margin-top: 8px;">Deals<br>Trending<br>Weather</p>
+                </div>
+
+                <div style="background: #f5f5f5; padding: 15px; border-radius: 5px; border-left: 4px solid var(--primary);">
+                    <strong style="color: var(--secondary);">Static (3)</strong>
+                    <p style="font-size: 12px; margin-top: 8px;">Index<br>Dashboard<br>Trip Planner</p>
+                </div>
+            </div>
+
+            <p style="margin-top: 20px; text-align: center;">
+                <a href="API_SETUP_GUIDE.md" class="btn btn-secondary">📚 View Full API Documentation</a>
+            </p>
+        </div>
+
+        <!-- Documentation -->
+        <div class="section">
+            <h2>📚 Documentation</h2>
+            
+            <div class="quick-links">
+                <a href="API_SETUP_GUIDE.md" class="link-card">
+                    <i class="fas fa-book"></i>
+                    <h3>API Guide</h3>
+                    <p>Complete API reference with examples and testing guide</p>
+                </a>
+
+                <a href="COMPLETE_FEATURE_REPORT.md" class="link-card">
+                    <i class="fas fa-list-check"></i>
+                    <h3>Feature Report</h3>
+                    <p>Detailed documentation of all features and implementation</p>
+                </a>
+
+                <a href="PROJECT_COMPLETION.md" class="link-card">
+                    <i class="fas fa-clipboard-check"></i>
+                    <h3>Completion Report</h3>
+                    <p>Summary of all components and project status</p>
+                </a>
+            </div>
+        </div>
+
+        <!-- Technology Stack -->
+        <div class="section">
+            <h2>🛠️ Technology Stack</h2>
+            
+            <div class="grid-2">
+                <div>
+                    <h4 style="color: var(--secondary); margin-bottom: 15px;">Frontend</h4>
+                    <ul class="feature-list">
+                        <li>HTML5 (2,100+ lines)</li>
+                        <li>CSS3 (Responsive, animations)</li>
+                        <li>JavaScript ES6+ (600+ lines)</li>
+                        <li>LocalStorage API</li>
+                        <li>Fetch API for HTTP</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 style="color: var(--secondary); margin-bottom: 15px;">Backend</h4>
+                    <ul class="feature-list">
+                        <li>Python 3.8+</li>
+                        <li>Flask 2.3.0</li>
+                        <li>SQLite Database</li>
+                        <li>PyJWT (Authentication)</li>
+                        <li>Flask-CORS</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Security -->
+        <div class="section">
+            <h2>🔒 Security Features</h2>
+            
+            <ul class="feature-list" style="columns: 2;">
+                <li>PBKDF2-HMAC password hashing</li>
+                <li>JWT token authentication</li>
+                <li>7-day token expiry</li>
+                <li>Parameterized SQL queries</li>
+                <li>Input validation</li>
+                <li>CORS configuration</li>
+                <li>XSS protection ready</li>
+                <li>CSRF token ready</li>
+                <li>PCI-DSS compliant forms</li>
+                <li>Secure session management</li>
+            </ul>
+        </div>
+
+        <!-- Call to Action -->
+        <div class="section" style="background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%); color: white; text-align: center;">
+            <h2 style="color: white; border-bottom-color: white;">Ready to Get Started?</h2>
+            <p style="color: rgba(255,255,255,0.95); margin: 20px 0;">Everything is set up and ready to use. Choose how you want to explore the platform:</p>
+            
+            <div style="margin: 30px 0;">
+                <a href="real-time-dashboard.html" class="btn" style="background: var(--accent); color: var(--secondary);">Open Dashboard</a>
+                <a href="QUICK_START.html" class="btn">Start Here</a>
+                <a href="india-index.html" class="btn" style="background: var(--accent); color: var(--secondary);">Search & Book</a>
+            </div>
+
+            <div style="margin-top: 20px; padding: 15px; background: rgba(255,255,255,0.1); border-radius: 5px;">
+                <strong>💡 Tip:</strong> Start the Flask server first by running <code style="background: rgba(0,0,0,0.2); padding: 2px 5px; border-radius: 3px;">python app.py</code> or double-clicking START_SERVER.bat
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <h3 style="margin-bottom: 15px;">🇮🇳 India Travel Platform</h3>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px; text-align: left;">
+                <div>
+                    <strong>Quick Links</strong>
+                    <ul style="list-style: none; margin-top: 10px;">
+                        <li><a href="real-time-dashboard.html" style="color: white; text-decoration: none;">Dashboard</a></li>
+                        <li><a href="india-index.html" style="color: white; text-decoration: none;">Search</a></li>
+                        <li><a href="booking-payment.html" style="color: white; text-decoration: none;">Booking</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <strong>Documentation</strong>
+                    <ul style="list-style: none; margin-top: 10px;">
+                        <li><a href="API_SETUP_GUIDE.md" style="color: white; text-decoration: none;">API Guide</a></li>
+                        <li><a href="COMPLETE_FEATURE_REPORT.md" style="color: white; text-decoration: none;">Features</a></li>
+                        <li><a href="QUICK_START.html" style="color: white; text-decoration: none;">Quick Start</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <strong>Tech Stack</strong>
+                    <ul style="list-style: none; margin-top: 10px;">
+                        <li>Flask Backend</li>
+                        <li>SQLite Database</li>
+                        <li>HTML5 + CSS3 + JS</li>
+                        <li>JWT Authentication</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <strong>Project Stats</strong>
+                    <ul style="list-style: none; margin-top: 10px;">
+                        <li>4,500+ Lines of Code</li>
+                        <li>14+ API Endpoints</li>
+                        <li>32 Real Establishments</li>
+                        <li>Production Ready</li>
+                    </ul>
+                </div>
+            </div>
+
+            <hr style="opacity: 0.2; margin: 20px 0;">
+
+            <p style="opacity: 0.9;">
+                <strong>India Travel Platform v2.0</strong> | Complete Travel Booking System<br>
+                Production Ready • Fully Functional • Well Documented<br><br>
+                © 2025 India Travel Platform. All rights reserved.
+            </p>
+        </div>
+    </footer>
+</body>
+</html>

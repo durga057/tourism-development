@@ -1260,6 +1260,36 @@ body {
     transform: scale(1.05);
 }
 
+#quickSuggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+    padding: 0 10px;
+    max-height: 100px;
+    overflow-y: auto;
+}
+
+#quickSuggestions button {
+    padding: 6px 12px;
+    background: var(--light-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 15px;
+    font-size: 12px;
+    cursor: pointer;
+    color: var(--text-dark);
+    transition: all 0.3s ease;
+    white-space: nowrap;
+}
+
+#quickSuggestions button:hover {
+    background: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+    transform: translateY(-2px);
+    box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+}
+
 /* ===== TOAST NOTIFICATION ===== */
 .toast {
     position: fixed;
@@ -1440,6 +1470,10 @@ body {
 
 .budget-amount.remaining {
     color: var(--success-color);
+}
+
+.budget-amount.remaining.negative {
+    color: var(--danger-color);
 }
 
 .budget-form {
@@ -1849,12 +1883,22 @@ body {
     font-size: 14px;
     transition: all 0.3s ease;
     margin-top: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 500;
 }
 
 .copy-btn:hover {
     background: var(--primary-color);
     color: white;
     border-color: var(--primary-color);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(102, 126, 234, 0.3);
+}
+
+.copy-btn i {
+    font-size: 12px;
 }
 
 .common-phrases {
@@ -1901,6 +1945,220 @@ body {
     opacity: 0.9;
 }
 
+/* ===== TRIP PLANNER STYLES ===== */
+.location-status-bar {
+    background: white;
+    padding: 15px 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: var(--shadow);
+    border-left: 4px solid var(--primary-color);
+}
+
+.status-indicator {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 500;
+    color: var(--text-dark);
+}
+
+.status-indicator i {
+    color: var(--primary-color);
+}
+
+.status-indicator.success {
+    color: var(--success-color);
+}
+
+.status-indicator.success i {
+    color: var(--success-color);
+}
+
+.status-indicator.error {
+    color: var(--danger-color);
+}
+
+.status-indicator.error i {
+    color: var(--danger-color);
+}
+
+.trip-section {
+    margin-bottom: 40px;
+}
+
+.trip-section h3 {
+    color: var(--primary-color);
+    margin-bottom: 20px;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--border-color);
+}
+
+.trip-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.trip-card {
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: all 0.3s ease;
+    border: 1px solid var(--border-color);
+}
+
+.trip-card:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow-lg);
+}
+
+.trip-card-image {
+    width: 100%;
+    height: 180px;
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 50px;
+    position: relative;
+    overflow: hidden;
+}
+
+.trip-card-image.hotel {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.trip-card-image.restaurant {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+
+.trip-card-image.attraction {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+}
+
+.trip-card-image.activity {
+    background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+}
+
+.trip-card-content {
+    padding: 20px;
+}
+
+.trip-card-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-dark);
+    margin-bottom: 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.trip-card-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-light);
+    margin-bottom: 8px;
+}
+
+.trip-card-rating {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 10px;
+    font-size: 13px;
+}
+
+.trip-card-rating .fa-star {
+    color: #ffc107;
+}
+
+.trip-card-distance {
+    font-weight: 600;
+    color: var(--primary-color);
+}
+
+.trip-card-footer {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.trip-card-footer button {
+    flex: 1;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.trip-card-footer .btn-primary {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+    color: white;
+}
+
+.trip-card-footer .btn-primary:hover {
+    transform: scale(1.02);
+}
+
+.trip-card-footer .btn-secondary {
+    background: var(--light-bg);
+    color: var(--primary-color);
+    border: 1px solid var(--primary-color);
+}
+
+.trip-card-footer .btn-secondary:hover {
+    background: var(--primary-color);
+    color: white;
+}
+
+.loading-spinner {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    color: var(--text-light);
+}
+
+.loading-spinner i {
+    font-size: 40px;
+    margin-bottom: 15px;
+    color: var(--primary-color);
+}
+
+.loading-spinner p {
+    font-size: 14px;
+}
+
+.no-results {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-light);
+}
+
+.no-results i {
+    font-size: 50px;
+    margin-bottom: 15px;
+    opacity: 0.5;
+}
+
 /* ===== RESPONSIVE DESIGN ===== */
 @media (max-width: 1024px) {
     .planner-container,
@@ -1920,6 +2178,10 @@ body {
     .swap-btn {
         width: 100%;
     }
+
+    .trip-grid {
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    }
 }
 
 @media (max-width: 768px) {
@@ -1933,5 +2195,14 @@ body {
 
     .phrases-grid {
         grid-template-columns: repeat(2, 1fr);
+    }
+
+    .trip-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .location-status-bar {
+        flex-direction: column;
+        gap: 15px;
     }
 }
